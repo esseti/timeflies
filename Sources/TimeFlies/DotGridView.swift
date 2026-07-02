@@ -3,24 +3,26 @@ import SwiftUI
 struct DotGridView: View {
     let total: Int
     let current: Int
-    var columns: Int = 12
-    var dotSize: CGFloat = 7
-    var spacing: CGFloat = 7
+    var columns: Int = 15
+    var dotSize: CGFloat = 6
+    var rowSpacing: CGFloat = 6
 
     var body: some View {
         let rows = total > 0 ? Int(ceil(Double(total) / Double(columns))) : 0
-        VStack(alignment: .leading, spacing: spacing) {
+        VStack(alignment: .leading, spacing: rowSpacing) {
             ForEach(0..<rows, id: \.self) { row in
-                HStack(spacing: spacing) {
+                HStack(spacing: 0) {
                     ForEach(0..<columns, id: \.self) { col in
                         let index = row * columns + col
-                        if index < total {
-                            Circle()
-                                .fill(color(for: index))
-                                .frame(width: dotSize, height: dotSize)
-                        } else {
-                            Color.clear.frame(width: dotSize, height: dotSize)
+                        Group {
+                            if index < total {
+                                Circle().fill(color(for: index))
+                            } else {
+                                Color.clear
+                            }
                         }
+                        .frame(width: dotSize, height: dotSize)
+                        .frame(maxWidth: .infinity)
                     }
                 }
             }

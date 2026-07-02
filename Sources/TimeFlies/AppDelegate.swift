@@ -13,7 +13,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         if let button = statusItem.button {
-            button.title = model.menuBarTitle
             button.font = NSFont.monospacedDigitSystemFont(ofSize: 12, weight: .medium)
             button.target = self
             button.action = #selector(togglePopover)
@@ -21,14 +20,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         popover = NSPopover()
         popover.behavior = .transient
-        popover.contentSize = NSSize(width: 320, height: 460)
+        popover.contentSize = NSSize(width: 320, height: 480)
         popover.contentViewController = NSHostingController(rootView: ContentView(model: model))
 
-        cancellable = model.$dayProgress
-            .combineLatest(model.$birthdayProgress)
-            .sink { [weak self] _ in
-                self?.statusItem.button?.title = self?.model.menuBarTitle ?? ""
-            }
+        updateMenuBarButton()
+
+        cancellable = Publishers.CombineLatest4(
+            model.$dayProgress, model.$birthdayProgress, model.$menuBarStyle, model.$birthdayIcon
+        )
+        .combineLatest(model.$dayIcon)
+        .sink { [weak self] _ in
+            self?.updateMenuBarButton()
+        }
 
         if model.birthDate == nil {
             DispatchQueue.main.async { [weak self] in
@@ -49,5 +52,52 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if let button = statusItem.button {
             popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
         }
+    }
+
+    private func updateMenuBarButton() {
+        guard let button = statusItem.button else { return }
+
+        guard model.birthDate != nil else {
+            button.image = nil
+            button.attributedTitle = NSAttributedString(string: "🎂 imposta data")
+            return
+        }
+
+        let bday = Int(model.birthdayProgress.percent * 100)
+        let day = Int(model.dayProgress * 100)
+
+        switch model.menuBarStyle {
+        case .emoji:
+            button.image = nil
+            button.attributedTitle = NSAttributedString(string: "\(model.birthdayIcon.emoji)\(bday)%  \(model.dayIcon.emoji)\(day)%")
+        case .flat:
+            button.image = nil
+            button.attributedTitle = flatTitle(bdayPercent: bday, dayPercent: day)
+        }
+    }
+
+    private func flatTitle(bdayPercent: Int, dayPercent: Int) -> NSAttributedString {
+        let result = NSMutableAttributedString()
+        let font = NSFont.monospacedDigitSystemFont(ofSize: 12, weight: .medium)
+        let textAttrs: [NSAttributedString.Key: Any] = [.font: font]
+
+        func appendIcon(_ symbolName: String) {
+            let config = NSImage.SymbolConfiguration(pointSize: 12, weight: .medium)
+            let image = (NSImage(systemSymbolName: symbolName, accessibilityDescription: nil)
+                ?? NSImage(systemSymbolName: "circle.fill", accessibilityDescription: nil))?
+                .withSymbolConfiguration(config)
+            guard let image else { return }
+            image.isTemplate = true
+            let attachment = NSTextAttachment()
+            attachment.image = image
+            attachment.bounds = CGRect(x: 0, y: font.descender + 1, width: image.size.width, height: image.size.height)
+            result.append(NSAttributedString(attachment: attachment))
+        }
+
+        appendIcon(model.birthdayIcon.sfSymbol)
+        result.append(NSAttributedString(string: " \(bdayPercent)%  ", attributes: textAttrs))
+        appendIcon(model.dayIcon.sfSymbol)
+        result.append(NSAttributedString(string: " \(dayPercent)%", attributes: textAttrs))
+        return result
     }
 }

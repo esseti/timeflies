@@ -6,6 +6,16 @@ final class TimeFliesViewModel: ObservableObject {
     @Published var dayProgress: Double = 0
     @Published var currentHour: Int = 0
 
+    @Published var menuBarStyle: MenuBarStyle = IconSettingsStore.style {
+        didSet { IconSettingsStore.style = menuBarStyle }
+    }
+    @Published var birthdayIcon: IconOption = IconSettingsStore.birthdayIcon {
+        didSet { IconSettingsStore.birthdayIcon = birthdayIcon }
+    }
+    @Published var dayIcon: IconOption = IconSettingsStore.dayIcon {
+        didSet { IconSettingsStore.dayIcon = dayIcon }
+    }
+
     var birthDate: Date? {
         get { BirthdayStore.birthDate }
         set {
@@ -30,12 +40,5 @@ final class TimeFliesViewModel: ObservableObject {
         if let bd = birthDate {
             birthdayProgress = TimeFliesCalculator.birthdayProgress(birthDate: bd, now: now)
         }
-    }
-
-    var menuBarTitle: String {
-        guard birthDate != nil else { return "🎂 imposta data" }
-        let bday = Int(birthdayProgress.percent * 100)
-        let day = Int(dayProgress * 100)
-        return "🎂\(bday)%  ⏰\(day)%"
     }
 }
