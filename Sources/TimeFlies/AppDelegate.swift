@@ -79,18 +79,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         let bday = Int(model.birthdayProgress.percent * 100)
         let day = Int(model.dayProgress * 100)
+        let festiveSuffix = model.isMonthlyAnniversary ? " 🎉" : ""
 
         switch model.menuBarStyle {
         case .emoji:
             button.image = nil
-            button.attributedTitle = NSAttributedString(string: "\(model.birthdayIcon.emoji)\(bday)%  \(model.dayIcon.emoji)\(day)%")
+            button.attributedTitle = NSAttributedString(string: "\(model.birthdayIcon.emoji)\(bday)%  \(model.dayIcon.emoji)\(day)%\(festiveSuffix)")
         case .flat:
             button.image = nil
-            button.attributedTitle = flatTitle(bdayPercent: bday, dayPercent: day)
+            button.attributedTitle = flatTitle(bdayPercent: bday, dayPercent: day, festiveSuffix: festiveSuffix)
         }
     }
 
-    private func flatTitle(bdayPercent: Int, dayPercent: Int) -> NSAttributedString {
+    private func flatTitle(bdayPercent: Int, dayPercent: Int, festiveSuffix: String) -> NSAttributedString {
         let result = NSMutableAttributedString()
         let font = NSFont.monospacedDigitSystemFont(ofSize: 12, weight: .medium)
         let textAttrs: [NSAttributedString.Key: Any] = [.font: font]
@@ -111,7 +112,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         appendIcon(model.birthdayIcon.sfSymbol)
         result.append(NSAttributedString(string: " \(bdayPercent)%  ", attributes: textAttrs))
         appendIcon(model.dayIcon.sfSymbol)
-        result.append(NSAttributedString(string: " \(dayPercent)%", attributes: textAttrs))
+        result.append(NSAttributedString(string: " \(dayPercent)%\(festiveSuffix)", attributes: textAttrs))
         return result
     }
 }

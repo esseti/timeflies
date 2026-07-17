@@ -4,18 +4,22 @@ struct ContentView: View {
     @ObservedObject var model: TimeFliesViewModel
     @State private var showingSettings = false
 
+    private var highlightColor: Color {
+        model.isMonthlyAnniversary ? .green : .white
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack(alignment: .firstTextBaseline) {
                 (Text("\(model.birthdayProgress.daysElapsed)")
-                    .foregroundColor(.white)
+                    .foregroundColor(highlightColor)
                  + Text("/\(model.birthdayProgress.totalDays)")
                     .foregroundColor(.gray))
                     .font(.system(size: 20, weight: .semibold, design: .rounded))
                 Spacer()
                 Text("\(Int(model.birthdayProgress.percent * 100))%")
                     .font(.system(size: 20, weight: .semibold, design: .rounded))
-                    .foregroundColor(.white)
+                    .foregroundColor(highlightColor)
             }
 
             DotGridView(
@@ -24,7 +28,7 @@ struct ContentView: View {
                 columns: 15,
                 dotSize: 6,
                 rowSpacing: 6,
-                currentColor: model.isMonthlyAnniversary ? .green : .white
+                currentColor: highlightColor
             )
 
             Divider().background(Color.gray.opacity(0.3))
@@ -33,7 +37,7 @@ struct ContentView: View {
                 ForEach(0..<24, id: \.self) { hour in
                     Circle()
                         .fill(
-                            hour == model.currentHour ? (model.isMonthlyAnniversary ? Color.green : Color.white) :
+                            hour == model.currentHour ? highlightColor :
                             (hour < model.currentHour ? Color.white.opacity(0.15) : Color.white.opacity(0.45))
                         )
                         .frame(width: 6, height: 6)
@@ -50,7 +54,7 @@ struct ContentView: View {
                 Spacer()
                 Text("\(Int(model.dayProgress * 100))%")
                     .font(.system(size: 20, weight: .semibold, design: .rounded))
-                    .foregroundColor(.white)
+                    .foregroundColor(highlightColor)
             }
         }
         .padding(20)
