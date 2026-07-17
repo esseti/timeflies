@@ -23,7 +23,8 @@ struct ContentView: View {
                 current: model.birthdayProgress.daysElapsed,
                 columns: 15,
                 dotSize: 6,
-                rowSpacing: 6
+                rowSpacing: 6,
+                currentColor: model.isMonthlyAnniversary ? .green : .white
             )
 
             Divider().background(Color.gray.opacity(0.3))
@@ -32,8 +33,8 @@ struct ContentView: View {
                 ForEach(0..<24, id: \.self) { hour in
                     Circle()
                         .fill(
-                            hour == model.currentHour ? Color.white :
-                            (hour < model.currentHour ? Color.white.opacity(0.45) : Color.white.opacity(0.15))
+                            hour == model.currentHour ? (model.isMonthlyAnniversary ? Color.green : Color.white) :
+                            (hour < model.currentHour ? Color.white.opacity(0.15) : Color.white.opacity(0.45))
                         )
                         .frame(width: 6, height: 6)
                         .frame(maxWidth: .infinity)

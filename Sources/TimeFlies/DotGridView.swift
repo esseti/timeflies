@@ -6,6 +6,7 @@ struct DotGridView: View {
     var columns: Int = 15
     var dotSize: CGFloat = 6
     var rowSpacing: CGFloat = 6
+    var currentColor: Color = .white
 
     var body: some View {
         let rows = total > 0 ? Int(ceil(Double(total) / Double(columns))) : 0
@@ -31,11 +32,13 @@ struct DotGridView: View {
 
     private func color(for index: Int) -> Color {
         if index == current {
-            return .white
+            return currentColor
         } else if index < current {
-            return Color.white.opacity(0.45)
-        } else {
+            // days already gone: dim
             return Color.white.opacity(0.15)
+        } else {
+            // days still to come: brighter
+            return Color.white.opacity(0.45)
         }
     }
 }
