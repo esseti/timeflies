@@ -20,10 +20,10 @@ Click the menu bar icon to open a popover with a dot-grid visualization of both 
 Download the latest `TimeFlies.zip` from the [Releases](https://github.com/esseti/timeflies/releases) page, then:
 
 1. Unzip it and move `TimeFlies.app` to `/Applications`.
-2. Right-click → **Open** (required on first launch, the build is unsigned).
+2. Right-click → **Open** (required on first launch, the build is ad-hoc signed, not notarized).
 3. Set your birth date when the popover asks for it.
 
-To launch it automatically at login: **System Settings → General → Login Items** → add `TimeFlies.app`.
+TimeFlies adds itself to **System Settings → General → Login Items** on first launch, so it starts automatically next time you log in. Remove it there if you don't want that.
 
 ## Build from source
 
@@ -58,7 +58,8 @@ Sources/TimeFlies/
   DotGridView.swift         dot-grid component
   SettingsView.swift        birth date + menu bar style/icon settings
   IconSettings.swift        icon catalog and storage
-build_app.sh               builds and packages TimeFlies.app
+Resources/AppIcon.icns     app icon (regenerate via scripts/generate_icon.swift)
+build_app.sh               builds, packages, and ad-hoc signs TimeFlies.app
 docs/index.html             landing page (GitHub Pages)
 ```
 
